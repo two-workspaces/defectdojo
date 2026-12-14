@@ -24,7 +24,8 @@ RUN python3 -c "import mimetypes as m; m.init(); t = {}; [t.setdefault(v, []).ap
 
 # Railway terminates TLS at its edge and sends X-Forwarded-Proto: trust it, so Django
 # knows the site is https (CSRF origin check, Secure cookies). Uploaded files go to the
-# volume. The uWSGI process count follows the service's memory unless set.
+# volume. The uWSGI process count follows the service's memory unless set. Two malloc
+# arenas instead of one per thread keep the threaded uWSGI workers from fragmenting memory.
 ENV DD_SECURE_PROXY_SSL_HEADER=True \
     DD_SESSION_COOKIE_SECURE=True \
     DD_CSRF_COOKIE_SECURE=True \
@@ -32,7 +33,8 @@ ENV DD_SECURE_PROXY_SSL_HEADER=True \
     DD_STATIC_ROOT=/app/static \
     DD_CELERY_BEAT_SCHEDULE_FILENAME=/tmp/celerybeat-schedule \
     DD_UWSGI_NUM_OF_PROCESSES=auto \
-    DD_UWSGI_NUM_OF_THREADS=4
+    DD_UWSGI_NUM_OF_THREADS=4 \
+    MALLOC_ARENA_MAX=2
 
 # Starts as root to prepare the volume, then drops to upstream's defectdojo user.
 ENTRYPOINT ["/usr/local/share/railway/entrypoint.sh"]

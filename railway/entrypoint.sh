@@ -220,12 +220,15 @@ logformat='[pid: %(pid)|app: -|req: -/-] %(addr) (%(dd_user)) {%(vars) vars in %
 # Connection: close: the router closes the connection after each response without saying
 # so, and Railway's edge reuses connections, which gave occasional 502s on linkding's
 # uWSGI ("proxy closed idle connection"). Saying it on every response stops the reuse.
+# --lazy-apps: each worker loads DefectDojo itself. Otherwise the master loads it first and
+# the master and the HTTP router (forked from it) keep ~80 MB of it that nobody uses; on
+# Railway's 0.5 GB that difference let a scan import push the worker into the OOM killer.
 # --static-map: the CSS/JS that upstream's nginx image serves, copied into this image.
 # --http-timeout: big scan imports run inside the request (upstream's nginx allows 30 min).
 # --log-x-forwarded-for: log the visitor (Railway puts it first), not Railway's edge.
 # shellcheck disable=SC2086
 as_app uwsgi \
-  --master --die-on-term --need-app --enable-threads --vacuum \
+  --master --lazy-apps --die-on-term --need-app --enable-threads --vacuum \
   --http "0.0.0.0:${PORT}" --http-timeout "${DD_UWSGI_HTTP_TIMEOUT:-900}" \
   --processes "$procs" --threads "$threads" \
   --wsgi dojo.wsgi:application \
