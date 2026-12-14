@@ -150,10 +150,10 @@ existing=$(sed -n 's/.*existing=\(.*\)$/\1/p' <<<"$db_state")
 if [ "$ROLE" = worker ]; then
   # The web service applies migrations; start once the schema matches this release.
   tries=0
-  until out=$(as_app python3 manage.py migrate --check 2>&1); do
+  until as_app python3 manage.py migrate --check >/dev/null 2>&1; do
     tries=$((tries + 1))
     if [ $tries -eq 1 ] || [ $((tries % 20)) -eq 0 ]; then
-      log "waiting for the DefectDojo service to apply migrations ($(tail -n 1 <<<"$out"))"
+      log "waiting for the DefectDojo service to apply this release's migrations"
     fi
     sleep 15 &
     wait $!
@@ -222,6 +222,7 @@ logformat='[pid: %(pid)|app: -|req: -/-] %(addr) (%(dd_user)) {%(vars) vars in %
 # uWSGI ("proxy closed idle connection"). Saying it on every response stops the reuse.
 # --static-map: the CSS/JS that upstream's nginx image serves, copied into this image.
 # --http-timeout: big scan imports run inside the request (upstream's nginx allows 30 min).
+# --log-x-forwarded-for: log the visitor (Railway puts it first), not Railway's edge.
 # shellcheck disable=SC2086
 as_app uwsgi \
   --master --die-on-term --need-app --enable-threads --vacuum \
@@ -233,7 +234,7 @@ as_app uwsgi \
   --add-header "Connection: close" \
   --reload-on-rss "$rss" \
   --ignore-sigpipe --ignore-write-errors --disable-write-exception \
-  --logformat "$logformat" \
+  --log-x-forwarded-for --logformat "$logformat" \
   ${DD_UWSGI_EXTRA_ARGS:-} &
 APP_PID=$!
 started=$(date +%s)
