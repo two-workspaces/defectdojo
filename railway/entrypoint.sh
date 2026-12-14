@@ -36,7 +36,7 @@ stop_notice() {
 
 # show_notice TITLE BODY: the notice page in the background while we keep retrying (web only)
 show_notice() {
-  [ "$ROLE" = web ] || return 0
+  [ "$ROLE" != worker ] || return 0
   if [ "$NOTICE_TEXT" = "$1|$2" ] && [ -n "$NOTICE_PID" ] && kill -0 "$NOTICE_PID" 2>/dev/null; then
     return 0
   fi
@@ -50,7 +50,7 @@ show_notice() {
 notice() {
   log "$1"
   printf '%s\n' "$2" | sed 's/^/railway:   /' >&2
-  if [ "$ROLE" = web ]; then
+  if [ "$ROLE" != worker ]; then
     stop_notice
     exec setpriv --reuid="$APP_UID" --regid="$APP_GID" --init-groups python3 "$R/notice.py" "$PORT" "$1" "$2"
   fi
