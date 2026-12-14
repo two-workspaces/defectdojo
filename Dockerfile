@@ -11,16 +11,17 @@ FROM defectdojo/defectdojo-django:3.6.1
 USER root
 COPY --from=static /usr/share/nginx/html/static/ /app/static/
 COPY railway/ /usr/local/share/railway/
-# upstream's optional settings hook, read after settings.dist.py
+# upstream's optional settings hook, read after settings.dist.py, and the password hasher it names
 COPY railway/local_settings.py /app/dojo/settings/local_settings.py
+COPY railway/railway_hashers.py /app/dojo/railway_hashers.py
 # The slim Debian base has no /etc/mime.types, so uWSGI would serve CSS and JS without a
 # content type (and browsers refuse them with nosniff). Write one from Python's table.
 RUN python3 -c "import mimetypes as m; m.init(); t = {}; [t.setdefault(v, []).append(k[1:]) for k, v in m.types_map.items()]; print(''.join(f'{v} {\" \".join(sorted(e))}\n' for v, e in sorted(t.items())), end='')" > /etc/mime.types \
  && grep -q '^text/css css' /etc/mime.types && grep -q 'javascript.* js' /etc/mime.types \
  && chmod 0755 /usr/local/share/railway/entrypoint.sh \
  && bash -n /usr/local/share/railway/entrypoint.sh \
- && python3 -m py_compile /usr/local/share/railway/check.py /usr/local/share/railway/notice.py /app/dojo/settings/local_settings.py \
- && chmod 0644 /app/dojo/settings/local_settings.py
+ && python3 -m py_compile /usr/local/share/railway/check.py /usr/local/share/railway/notice.py /app/dojo/settings/local_settings.py /app/dojo/railway_hashers.py \
+ && chmod 0644 /app/dojo/settings/local_settings.py /app/dojo/railway_hashers.py
 
 # Railway terminates TLS at its edge and sends X-Forwarded-Proto: trust it, so Django
 # knows the site is https (CSRF origin check, Secure cookies). Uploaded files go to the

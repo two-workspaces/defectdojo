@@ -13,3 +13,10 @@ if "postgresql" in _db.get("ENGINE", ""):
         "keepalives_interval": 10,
         "keepalives_count": 3,
     })
+
+# Argon2 (100 MB per hash) one at a time per process instead of one per thread: see
+# dojo/railway_hashers.py. Same algorithm and parameters, so stored hashes still verify.
+PASSWORD_HASHERS = [  # noqa: F821 - PASSWORD_HASHERS is defined by settings.dist.py
+    "dojo.railway_hashers.OneAtATimeArgon2PasswordHasher",
+    *(h for h in PASSWORD_HASHERS if h != "django.contrib.auth.hashers.Argon2PasswordHasher"),  # noqa: F821
+]
