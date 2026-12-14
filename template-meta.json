@@ -1,0 +1,7 @@
+{
+  "name": "DefectDojo",
+  "short_name": "DefectDojo Server",
+  "description": "OWASP vulnerability management: import scans, dedupe findings, track fixes",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/defectdojo/main/icon.svg"
+}

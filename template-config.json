@@ -1,0 +1,275 @@
+{
+  "buckets": {},
+  "services": {
+    "c7bade00-adde-4ac0-9df3-a0f98eca8ef0": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/defectdojo/main/icon.svg",
+      "name": "DefectDojo",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/login",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/data"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/defectdojo",
+        "rootDirectory": null
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "fb721d45-68a4-43b8-af81-d1574d26976b": {
+          "mountPath": "/data"
+        }
+      },
+      "variables": {
+        "DD_ROLE": {
+          "defaultValue": "web",
+          "description": "This service runs the web app (migrations, first admin, uWSGI); leave it at web.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port uWSGI listens on; leave it at 8080.",
+          "isOptional": false
+        },
+        "DD_SITE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Address people open, used in links in notifications and reports. On a custom domain set https://your-domain.",
+          "isOptional": false
+        },
+        "DD_ALLOWED_HOSTS": {
+          "defaultValue": "${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Host names DefectDojo answers to, comma-separated. Add your custom domain here; the Railway domain and the host of DD_SITE_URL are always allowed.",
+          "isOptional": false
+        },
+        "DD_ADMIN_USER": {
+          "defaultValue": "admin",
+          "description": "User name of the first admin account, created on the first boot only.",
+          "isOptional": false
+        },
+        "DD_ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the first admin account (12+ characters), generated at deploy and used on the first boot only.",
+          "isOptional": false
+        },
+        "DD_ADMIN_MAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email of the first admin account, first boot only.",
+          "isOptional": false
+        },
+        "DD_SECRET_KEY": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Django secret key (sessions, password reset links); generated at deploy. Changing it signs everyone out.",
+          "isOptional": false
+        },
+        "DD_CREDENTIAL_AES_256_KEY": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts saved tool and Jira credentials; generated at deploy. Changing it later makes saved credentials unreadable.",
+          "isOptional": false
+        },
+        "DD_DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Postgres on the private network; wired to the bundled Postgres, leave as is.",
+          "isOptional": false
+        },
+        "DD_CELERY_BROKER_URL": {
+          "defaultValue": "${{Redis.REDIS_URL}}/0",
+          "description": "Celery task queue on the bundled Redis (database 0); leave as is.",
+          "isOptional": false
+        },
+        "DD_CACHE_URL": {
+          "defaultValue": "${{Redis.REDIS_URL}}/1",
+          "description": "Django cache on the bundled Redis (database 1); leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot creates the database schema and loads DefectDojo's initial data before the site answers.",
+          "isOptional": false
+        }
+      }
+    },
+    "3520d281-b979-4cae-9072-43972992e012": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/defectdojo/main/icon.svg",
+      "name": "Worker",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/defectdojo",
+        "rootDirectory": null
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {},
+      "variables": {
+        "DD_ROLE": {
+          "defaultValue": "worker",
+          "description": "This service runs the Celery worker with the beat scheduler (deduplication, SLA and alert jobs, Jira sync); leave it at worker.",
+          "isOptional": false
+        },
+        "DD_SECRET_KEY": {
+          "defaultValue": "${{DefectDojo.DD_SECRET_KEY}}",
+          "description": "Same secret key as the DefectDojo service; leave as is.",
+          "isOptional": false
+        },
+        "DD_CREDENTIAL_AES_256_KEY": {
+          "defaultValue": "${{DefectDojo.DD_CREDENTIAL_AES_256_KEY}}",
+          "description": "Same credential key as the DefectDojo service; leave as is.",
+          "isOptional": false
+        },
+        "DD_DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Postgres on the private network, the same database as the DefectDojo service; leave as is.",
+          "isOptional": false
+        },
+        "DD_CELERY_BROKER_URL": {
+          "defaultValue": "${{Redis.REDIS_URL}}/0",
+          "description": "Celery task queue on the bundled Redis (database 0); leave as is.",
+          "isOptional": false
+        },
+        "DD_CACHE_URL": {
+          "defaultValue": "${{Redis.REDIS_URL}}/1",
+          "description": "Django cache on the bundled Redis (database 1); leave as is.",
+          "isOptional": false
+        },
+        "DD_SITE_URL": {
+          "defaultValue": "${{DefectDojo.DD_SITE_URL}}",
+          "description": "Site address for links in notifications; follows the DefectDojo service.",
+          "isOptional": false
+        }
+      }
+    },
+    "900308fb-2cf0-4535-af93-0fb50aa13910": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data"
+      },
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "c5a7d6a7-fa90-4e03-923a-3d8fc96269ca": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "variables": {
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Location where the database will be initialized",
+          "isOptional": false
+        },
+        "PGHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Railway Private Domain Name.",
+          "isOptional": false
+        },
+        "PGPORT": {
+          "defaultValue": "5432",
+          "description": "Port to connect to Postgres.",
+          "isOptional": false
+        },
+        "PGUSER": {
+          "defaultValue": "${{ POSTGRES_USER }}",
+          "description": "Required variable for Data panel",
+          "isOptional": false
+        },
+        "PGDATABASE": {
+          "defaultValue": "${{POSTGRES_DB}}",
+          "description": "Required variable for the data panel.",
+          "isOptional": false
+        },
+        "PGPASSWORD": {
+          "defaultValue": "${{POSTGRES_PASSWORD}}",
+          "description": "Required variable for Data panel",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "defectdojo",
+          "description": "Default database created when image is started.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}",
+          "description": "URL to connect to Postgres database.",
+          "isOptional": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "User to connect to Postgres DB",
+          "isOptional": false
+        },
+        "SSL_CERT_DAYS": {
+          "defaultValue": "820",
+          "description": "SSL certificate expiry in days.",
+          "isOptional": true
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Password to connect to DB",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Allow Postgres to cleanly shut down",
+          "isOptional": false
+        }
+      }
+    },
+    "c59196e1-ef88-4fc2-ba3a-737f9ffe85cd": {
+      "icon": "https://devicons.railway.com/i/redis.svg",
+      "name": "Redis",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save \"\" --appendonly no --maxmemory 128mb --maxmemory-policy volatile-lru'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "redis:8.12.2-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {},
+      "variables": {
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password, generated.",
+          "isOptional": false
+        },
+        "REDIS_URL": {
+          "defaultValue": "redis://default:${{REDIS_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:6379",
+          "description": "Connection URL on the private network.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}
