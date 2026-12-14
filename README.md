@@ -41,7 +41,7 @@
 
 **Email.** Notifications by email need an SMTP server: set `DD_EMAIL_URL` (for example `smtp+tls://user:password@smtp.example.com:587`) on both DefectDojo and Worker. Railway opens outbound SMTP on the Pro plan only; Slack, Microsoft Teams and webhook notifications work on any plan.
 
-**Memory.** MEMORY_PLACEHOLDER
+**Memory.** Measured on Railway with every service capped at 0.5 GB and one vCPU: DefectDojo sits at about 0.2 GB at rest (one uWSGI process with four threads), the Worker at about 0.23 GB, Postgres at about 0.1 GB and Redis under 0.01 GB, so all four fit the 0.5 GB per-service limit of Railway's Free plan. Under that cap a 25 MB scan report with 14,000 findings imported in under four minutes with the web service peaking at 0.46 GB, and six people browsing at once were all served, though one vCPU makes pages take a second or two under load. With 1 GB or more the web service runs two uWSGI processes (about 0.45 GB after some use), and a process that has grown during a large import is replaced once it finishes. Below 400 MB (DefectDojo) or 300 MB (Worker) the service says what to change instead of being killed. Every sign-in check uses Argon2 with 100 MB of memory; the template runs them one at a time per process, so a burst of sign-in attempts can't push the service out of memory.
 
 **Upgrades.** The template pins a DefectDojo release. Each new release is tested and pushed to the template's repository, and Railway offers it to your deploys as an update; the DefectDojo service applies new migrations on its next boot and the Worker waits for them.
 
